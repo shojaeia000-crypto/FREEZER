@@ -1,0 +1,25 @@
+name: Publish web app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 setup_assets.py
+      - run: |
+          cp -r TinyASR docs/
+          cp src/pcm.js docs/
+          sed "s#\(['\`\"]\)/TinyASR/#\1TinyASR/#g" src/engine.js > docs/engine.js
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - uses: actions/deploy-pages@v4

@@ -1,0 +1,22 @@
+name: Build Freezer
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python build_windows.py
+      - run: choco install innosetup -y --no-progress
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\freezer.iss'
+      - run: gh release create "v1.0.${{ github.run_number }}" dist/Freezer-Setup.exe --title "Freezer 1.0.${{ github.run_number }}" --notes "Freezer for Windows 64-bit"
+        env:
+          GH_TOKEN: ${{ github.token }}
